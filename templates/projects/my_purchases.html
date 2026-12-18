@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Purchases - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                <i class="fas fa-shopping-bag mr-3 text-blue-400"></i>
+                My Purchases
+            </h1>
+            <p class="text-lg text-slate-400">
+                Access and download your purchased projects anytime.
+            </p>
+        </div>
+
+    {% if page_obj.object_list %}
+        <div class="space-y-6">
+            {% for purchase in page_obj.object_list %}
+                <div class="card hover:shadow-lg transition-shadow duration-300">
+                    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-center">
+                        <!-- Project Image -->
+                        <div class="lg:col-span-1">
+                            {% if purchase.project.thumbnail %}
+                                <img src="{{ purchase.project.thumbnail.url }}" alt="{{ purchase.project.title }}" class="w-full h-32 object-cover rounded-lg">
+                            {% else %}
+                                <div class="w-full h-32 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-code text-white text-2xl"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Project Info -->
+                        <div class="lg:col-span-2 space-y-2">
+                            <h3 class="text-xl font-semibold text-slate-900 dark:text-white">
+                                <a href="{{ purchase.project.get_absolute_url }}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                                    {{ purchase.project.title }}
+                                </a>
+                            </h3>
+                            <p class="text-slate-600 dark:text-slate-400">{{ purchase.project.short_description }}</p>
+                            <div class="flex items-center space-x-4 text-sm text-slate-500">
+                                <span>
+                                    <i class="fas fa-user mr-1"></i>
+                                    {{ purchase.project.seller.username }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-calendar mr-1"></i>
+                                    Purchased {{ purchase.purchase_date|date:"M d, Y" }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-dollar-sign mr-1"></i>
+                                    ${{ purchase.amount_paid }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Status and Actions -->
+                        <div class="lg:col-span-1 flex flex-col space-y-2">
+                            <!-- Payment Status -->
+                            {% if purchase.payment_status == 'completed' %}
+                                <div class="bg-green-900/20 border border-green-500/50 rounded-lg p-3 text-center">
+                                    <i class="fas fa-check-circle text-green-400 mb-1"></i>
+                                    <p class="text-green-300 font-semibold text-sm">Your project is owned</p>
+                                </div>
+                            {% elif purchase.payment_status == 'pending' %}
+                                <div class="bg-yellow-900/20 border border-yellow-500/50 rounded-lg p-3 text-center">
+                                    <i class="fas fa-clock text-yellow-400 mb-1"></i>
+                                    <p class="text-yellow-300 font-semibold text-sm">Pending Verification</p>
+                                    <p class="text-yellow-200 text-xs mt-1">Please call our WhatsApp +252634373630</p>
+                                </div>
+                            {% elif purchase.payment_status == 'failed' %}
+                                <div class="bg-red-900/20 border border-red-500/50 rounded-lg p-3 text-center">
+                                    <i class="fas fa-times-circle text-red-400 mb-1"></i>
+                                    <p class="text-red-300 font-semibold text-sm">Something went wrong</p>
+                                    <p class="text-red-200 text-xs mt-1">Please try again</p>
+                                </div>
+                            {% endif %}
+                            
+                            <a href="{{ purchase.project.get_absolute_url }}" class="btn-secondary text-center">
+                                <i class="fas fa-eye mr-2"></i>
+                                View Project
+                            </a>
+                            
+                            <!-- Download Buttons (only if payment completed) -->
+                            {% if purchase.payment_status == 'completed' %}
+                                {% for file in purchase.project.files.all %}
+                                    <a href="{% url 'download_file' purchase.project.id file.file_type %}" class="btn-primary text-center text-sm">
+                                        <i class="fas fa-download mr-2"></i>
+                                        {{ file.get_file_type_display }}
+                                    </a>
+                                {% endfor %}
+                            {% elif purchase.payment_status == 'failed' %}
+                                <a href="{% url 'purchase_project' purchase.project.id %}" class="btn-primary text-center">
+                                    <i class="fas fa-redo mr-2"></i>
+                                    Try Again
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+            <div class="pagination mt-8">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" class="pagination-btn">
+                        <i class="fas fa-chevron-left mr-1"></i>Previous
+                    </a>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="pagination-btn active">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}" class="pagination-btn">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="pagination-btn">
+                        Next<i class="fas fa-chevron-right ml-1"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-16">
+            <div class="w-32 h-32 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-shopping-bag text-slate-400 text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-semibold text-slate-900 dark:text-white mb-4">No Purchases Yet</h3>
+            <p class="text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
+                You haven't purchased any projects yet. Browse our marketplace to find amazing software solutions.
+            </p>
+            <a href="{% url 'project_list' %}" class="btn-primary">
+                <i class="fas fa-search mr-2"></i>
+                Browse Projects
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

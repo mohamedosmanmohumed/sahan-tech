@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sold Projects - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                        <i class="fas fa-shopping-bag mr-3 text-green-400"></i>
+                        All Sold Projects
+                    </h1>
+                    <p class="text-lg text-slate-400">
+                        Monitor and manage all platform sales and customer purchases.
+                    </p>
+                </div>
+                <a href="{% url 'admin_dashboard' %}" class="btn-secondary">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        {% if sold_purchases %}
+            <div class="space-y-6">
+                {% for purchase in sold_purchases %}
+                    <div class="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
+                        <div class="p-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                                <!-- Project Info -->
+                                <div class="lg:col-span-1">
+                                    <div class="flex items-start space-x-4">
+                                        {% if purchase.project.thumbnail %}
+                                            <img src="{{ purchase.project.thumbnail.url }}" alt="{{ purchase.project.title }}" 
+                                                 class="w-16 h-16 object-cover rounded-lg">
+                                        {% else %}
+                                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-code text-white text-xl"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-1">
+                                            <h3 class="text-lg font-semibold text-white mb-2">{{ purchase.project.title }}</h3>
+                                            <div class="space-y-1 text-sm text-slate-400">
+                                                <div class="flex items-center space-x-2">
+                                                    <i class="fas fa-user text-purple-400"></i>
+                                                    <span>{{ purchase.project.seller.username }}</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i class="fas fa-dollar-sign text-green-400"></i>
+                                                    <span>${{ purchase.amount_paid }}</span>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <i class="fas fa-calendar text-blue-400"></i>
+                                                    <span>{{ purchase.purchase_date|date:"M d, Y" }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Customer Info -->
+                                <div class="lg:col-span-1">
+                                    <h4 class="font-semibold text-white mb-3">Customer</h4>
+                                    <div class="space-y-2">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-user text-slate-400"></i>
+                                            <span class="text-slate-300">{{ purchase.buyer.username }}</span>
+                                        </div>
+                                        {% if purchase.notes %}
+                                            <div class="bg-slate-700/50 rounded-lg p-3 space-y-2">
+                                                <h5 class="text-sm font-semibold text-slate-200 mb-2">
+                                                    <i class="fas fa-info-circle mr-1"></i>Customer Details
+                                                </h5>
+                                                <div class="text-slate-300 text-sm leading-relaxed">
+                                                    {{ purchase.notes|linebreaks }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-credit-card text-slate-400"></i>
+                                            <span class="text-slate-300">{{ purchase.get_payment_method_display }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="lg:col-span-1">
+                                    <h4 class="font-semibold text-white mb-3">Status</h4>
+                                    <div class="space-y-2">
+                                        {% if not purchase.is_backed %}
+                                            <div class="bg-green-900/20 border border-green-500/50 rounded-lg p-3 text-center">
+                                                <i class="fas fa-check-circle text-green-400 mb-1"></i>
+                                                <p class="text-green-300 font-semibold text-sm">Active Purchase</p>
+                                                <p class="text-green-200 text-xs mt-1">Customer owns project</p>
+                                            </div>
+                                        {% else %}
+                                            <div class="bg-red-900/20 border border-red-500/50 rounded-lg p-3 text-center">
+                                                <i class="fas fa-undo text-red-400 mb-1"></i>
+                                                <p class="text-red-300 font-semibold text-sm">Backed Purchase</p>
+                                                <p class="text-red-200 text-xs mt-1">
+                                                    {{ purchase.backed_date|date:"M d, Y" }}
+                                                    {% if purchase.backed_by %}by {{ purchase.backed_by.username }}{% endif %}
+                                                </p>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Actions -->
+                                <div class="lg:col-span-1">
+                                    <h4 class="font-semibold text-white mb-3">Actions</h4>
+                                    <div class="space-y-3">
+                                        {% if not purchase.is_backed %}
+                                            <form method="post" action="{% url 'back_purchase' purchase.id %}" class="inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg" 
+                                                        onclick="return confirm('Are you sure you want to back this purchase? The customer will lose access to the project.')">
+                                                    <i class="fas fa-undo mr-2"></i>
+                                                    Back Purchase
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        
+                                        <a href="{% url 'project_detail' purchase.project.id %}" class="w-full btn-secondary text-center">
+                                            <i class="fas fa-eye mr-2"></i>
+                                            View Project
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-slate-800 rounded-xl border border-slate-700 p-12 text-center">
+                <i class="fas fa-shopping-bag text-6xl text-slate-600 mb-6"></i>
+                <h3 class="text-2xl font-semibold text-white mb-4">No Sales Yet</h3>
+                <p class="text-slate-400 mb-6">
+                    No projects have been sold on the platform yet.
+                </p>
+                <a href="{% url 'project_list' %}" class="btn-primary">
+                    <i class="fas fa-eye mr-2"></i>
+                    View Marketplace
+                </a>
+            </div>
+        {% endif %}
+
+        <!-- Summary Stats -->
+        {% if sold_purchases %}
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-shopping-bag text-white text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-2xl font-bold text-white">{{ sold_purchases.count }}</p>
+                            <p class="text-slate-400">Total Sales</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-white text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-2xl font-bold text-white">
+                                ${% widthratio sold_purchases 1 1 as total %}{{ total|floatformat:0 }}
+                            </p>
+                            <p class="text-slate-400">Total Revenue</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-undo text-white text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-2xl font-bold text-white">
+                                {{ sold_purchases|length }}
+                            </p>
+                            <p class="text-slate-400">Backed Purchases</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-2xl font-bold text-white">
+                                {{ sold_purchases|length }}
+                            </p>
+                            <p class="text-slate-400">Unique Customers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

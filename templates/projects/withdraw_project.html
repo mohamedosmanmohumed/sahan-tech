@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h2 class="text-2xl font-bold mb-6">Withdraw Project</h2>
+    
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h3 class="text-xl mb-4">{{ project.title }}</h3>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="reason">
+                    Reason for withdrawal
+                </label>
+                <textarea name="reason" id="reason" required
+                    class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                    rows="4"></textarea>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <button type="submit" 
+                    class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+                    Withdraw Project
+                </button>
+                <a href="{% url 'project_detail' project.id %}" 
+                    class="text-gray-600 hover:text-gray-800">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

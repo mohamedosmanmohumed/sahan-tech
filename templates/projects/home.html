@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<!-- Futuristic 2025 Hero Section -->
+<section class="relative overflow-hidden py-32 min-h-screen flex items-center">
+    <!-- Animated Grid Background -->
+    <div class="absolute inset-0 opacity-20">
+        <div class="absolute inset-0" style="background-image: radial-gradient(circle at 1px 1px, rgba(0, 212, 255, 0.3) 1px, transparent 0); background-size: 50px 50px;"></div>
+    </div>
+    
+    <!-- Floating Elements -->
+    <div class="absolute top-20 left-10 w-4 h-4 bg-neon-blue rounded-full animate-float opacity-60"></div>
+    <div class="absolute top-40 right-20 w-3 h-3 bg-neon-purple rounded-full animate-float opacity-40" style="animation-delay: 1s;"></div>
+    <div class="absolute bottom-32 left-1/4 w-2 h-2 bg-neon-pink rounded-full animate-float opacity-50" style="animation-delay: 2s;"></div>
+    
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <!-- Glowing Logo/Icon -->
+            <div class="flex justify-center mb-12">
+                <div class="w-24 h-24 glass-effect rounded-2xl flex items-center justify-center neon-glow animate-float">
+                    <i class="fas fa-code text-4xl gradient-text"></i>
+                </div>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-bold mb-8 leading-tight">
+                <span class="gradient-text animate-glow">
+                    Discover Amazing
+                </span>
+                <br>
+                <span class="text-slate-100">
+                    Software Projects
+                </span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-slate-300 mb-16 max-w-4xl mx-auto leading-relaxed">
+                Browse, purchase, and own cutting-edge software solutions from talented developers worldwide. 
+                <span class="text-neon-blue">Experience the future of digital innovation.</span>
+            </p>
+            
+            <!-- Futuristic Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="{% url 'project_list' %}" class="group relative overflow-hidden glass-effect px-12 py-6 rounded-2xl border border-neon-blue/30 hover:border-neon-blue/60 transition-all duration-300 neon-glow">
+                    <div class="absolute inset-0 bg-gradient-to-r from-neon-blue/20 to-neon-purple/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="relative flex items-center text-lg font-semibold text-slate-100">
+                        <i class="fas fa-search mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                        Browse Projects
+                    </div>
+                </a>
+                <a href="{% url 'register' %}" class="group relative overflow-hidden glass-effect px-12 py-6 rounded-2xl border border-neon-purple/30 hover:border-neon-purple/60 transition-all duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-r from-neon-purple/20 to-neon-pink/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="relative flex items-center text-lg font-semibold text-slate-100">
+                        <i class="fas fa-rocket mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                        Get Started
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced Floating Elements -->
+    <div class="absolute top-20 left-10 w-24 h-24 bg-white/10 rounded-full animate-pulse-glow hidden lg:block"></div>
+    <div class="absolute bottom-20 right-10 w-40 h-40 bg-white/5 rounded-full animate-pulse-glow hidden lg:block"></div>
+    <div class="absolute top-1/2 left-20 w-16 h-16 bg-blue-500/20 rounded-full animate-pulse-glow hidden xl:block"></div>
+    <div class="absolute top-1/3 right-32 w-20 h-20 bg-indigo-500/20 rounded-full animate-pulse-glow hidden xl:block"></div>
+</section>
+
+<!-- Enhanced Stats Section -->
+<section class="py-20 -mt-16 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="stat-card animate-on-scroll group">
+                <div class="stat-number group-hover:scale-110 transition-transform duration-300">{{ total_projects }}+</div>
+                <div class="stat-label">Active Projects</div>
+            </div>
+            <div class="stat-card animate-on-scroll group">
+                <div class="stat-number group-hover:scale-110 transition-transform duration-300">{{ total_users }}+</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+            <div class="stat-card animate-on-scroll group">
+                <div class="stat-number group-hover:scale-110 transition-transform duration-300">98%</div>
+                <div class="stat-label">Satisfaction Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced Featured Projects -->
+<section class="py-20 bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Featured Projects
+            </h2>
+            <p class="text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                Discover our handpicked selection of outstanding software projects from talented developers worldwide.
+            </p>
+        </div>
+
+        {% if featured_projects %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {% for project in featured_projects %}
+                    <div class="project-card animate-on-scroll group">
+                        <div class="relative overflow-hidden">
+                            {% if project.thumbnail %}
+                                <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" class="project-card-image group-hover:scale-110 transition-transform duration-500">
+                            {% else %}
+                                <div class="project-card-image flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                                    <i class="fas fa-code text-white text-5xl"></i>
+                                </div>
+                            {% endif %}
+                            <div class="absolute top-4 right-4">
+                                <span class="tag">{{ project.category.name }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="project-card-content">
+                            <h3 class="project-card-title group-hover:text-blue-600 transition-colors duration-200">{{ project.title }}</h3>
+                            <p class="project-card-description">{{ project.short_description }}</p>
+                            
+                            <div class="project-card-meta">
+                                <span class="flex items-center">
+                                    <i class="fas fa-user mr-2 text-slate-500"></i>
+                                    {{ project.seller.username }}
+                                </span>
+                                <span class="flex items-center">
+                                    <i class="fas fa-eye mr-2 text-slate-500"></i>
+                                    {{ project.views_count }}
+                                </span>
+                                <span class="flex items-center">
+                                    <i class="fas fa-download mr-2 text-slate-500"></i>
+                                    {{ project.downloads_count }}
+                                </span>
+                            </div>
+                            
+                            <div class="project-card-tags">
+                                {% for tech in project.get_technologies_list|slice:":3" %}
+                                    <span class="tag">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <div class="project-card-price">${{ project.price }}</div>
+                                <div class="flex space-x-2">
+                                    <a href="{{ project.get_absolute_url }}" class="btn-secondary text-sm px-4 py-2 group">
+                                        <i class="fas fa-eye mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                        View
+                                    </a>
+                                    {% if project.status == 'active' %}
+                                        <a href="{% url 'purchase_project' project.id %}" class="btn-primary text-sm px-4 py-2 group">
+                                            <i class="fas fa-shopping-cart mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                            Buy
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="{% url 'project_list' %}" class="btn-secondary text-lg px-8 py-4 group">
+                    <i class="fas fa-grid-3x3 mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                    View All Projects
+                </a>
+            </div>
+        {% else %}
+            <div class="text-center py-20">
+                <div class="w-32 h-32 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <i class="fas fa-folder-open text-slate-400 text-5xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-white mb-4">No Projects Yet</h3>
+                <p class="text-slate-400 mb-8 text-lg max-w-2xl mx-auto">Be the first to add a project to our marketplace and showcase your development skills!</p>
+                <a href="{% url 'register' %}" class="btn-primary text-lg px-8 py-4 group">
+                    <i class="fas fa-plus mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                    Get Started
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Enhanced Categories Section -->
+<section class="py-20 bg-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Browse by Category
+            </h2>
+            <p class="text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                Find projects that match your specific needs across various technology domains.
+            </p>
+        </div>
+
+        {% if categories %}
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                {% for category in categories %}
+                    <a href="{% url 'project_list' %}?category={{ category.id }}" class="card-glass group animate-on-scroll hover:scale-105 transition-all duration-300">
+                        <div class="text-center p-8">
+                            <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                <i class="{{ category.icon }} text-white text-3xl"></i>
+                            </div>
+                            <h3 class="font-semibold text-white mb-3 text-lg">{{ category.name }}</h3>
+                            <p class="text-slate-400">{{ category.projects.count }} projects</p>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Enhanced How It Works -->
+<section class="py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                How It Works
+            </h2>
+            <p class="text-xl text-slate-400 max-w-3xl mx-auto leading-relaxed">
+                Get started with our platform in three simple steps.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="text-center animate-on-scroll group">
+                <div class="w-24 h-24 bg-gradient-to-r from-green-500 to-emerald-500 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                    <span class="text-white text-3xl font-bold">1</span>
+                </div>
+                <h3 class="text-2xl font-semibold text-white mb-6">Browse Projects</h3>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                    Explore our curated collection of software projects from talented developers and students.
+                </p>
+            </div>
+            
+            <div class="text-center animate-on-scroll group">
+                <div class="w-24 h-24 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                    <span class="text-white text-3xl font-bold">2</span>
+                </div>
+                <h3 class="text-2xl font-semibold text-white mb-6">Purchase & Download</h3>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                    Securely purchase projects and get instant access to source code, documentation, and databases.
+                </p>
+            </div>
+            
+            <div class="text-center animate-on-scroll group">
+                <div class="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-8 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                    <span class="text-white text-3xl font-bold">3</span>
+                </div>
+                <h3 class="text-2xl font-semibold text-white mb-6">Implement & Succeed</h3>
+                <p class="text-slate-400 text-lg leading-relaxed">
+                    Use the project files to accelerate your development and bring your ideas to life faster.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enhanced CTA Section -->
+<section class="py-20 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+            Ready to Get Started?
+        </h2>
+        <p class="text-xl md:text-2xl text-white/90 mb-12 max-w-3xl mx-auto leading-relaxed">
+            Join thousands of developers and businesses who trust SahanTech Solutions for their software needs.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-6 justify-center">
+            <a href="{% url 'register' %}" class="btn-primary bg-white text-blue-600 hover:bg-slate-100 text-lg px-10 py-5 group">
+                <i class="fas fa-user-plus mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                Create Account
+            </a>
+            <a href="{% url 'project_list' %}" class="btn-secondary bg-white/20 border-white/30 text-white hover:bg-white/30 text-lg px-10 py-5 group">
+                <i class="fas fa-search mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                Explore Projects
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enhanced scroll animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats on scroll with enhanced effects
+    const statNumbers = document.querySelectorAll('.stat-number');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const target = entry.target;
+                const finalNumber = parseInt(target.textContent);
+                animateNumber(target, 0, finalNumber, 2500);
+                observer.unobserve(target);
+            }
+        });
+    });
+    
+    statNumbers.forEach(stat => observer.observe(stat));
+    
+    // Enhanced scroll animations for all elements
+    const animateElements = document.querySelectorAll('.animate-on-scroll');
+    const scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in');
+                scrollObserver.unobserve(entry.target);
+            }
+        });
+    });
+    
+    animateElements.forEach(el => scrollObserver.observe(el));
+});
+
+function animateNumber(element, start, end, duration) {
+    const startTime = performance.now();
+    const isPercentage = element.textContent.includes('%');
+    const hasPlus = element.textContent.includes('+');
+    
+    function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const current = Math.floor(start + (end - start) * easeOutQuart);
+        
+        let displayValue = current.toString();
+        if (isPercentage) displayValue += '%';
+        if (hasPlus) displayValue += '+';
+        
+        element.textContent = displayValue;
+        
+        if (progress < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+    
+    requestAnimationFrame(update);
+}
+</script>
+{% endblock %}

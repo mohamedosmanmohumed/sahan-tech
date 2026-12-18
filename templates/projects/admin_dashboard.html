@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white">Admin Dashboard</h1>
+            <p class="text-slate-400 mt-2">Manage your marketplace platform</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+            <div class="stat-card">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-users text-2xl text-blue-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="stat-number">{{ total_users }}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-store text-2xl text-purple-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="stat-number">{{ total_vendors }}</div>
+                        <div class="stat-label">Vendors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-user-friends text-2xl text-green-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="stat-number">{{ total_customers }}</div>
+                        <div class="stat-label">Customers</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-project-diagram text-2xl text-indigo-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="stat-number">{{ total_projects }}</div>
+                        <div class="stat-label">Projects</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-shopping-cart text-2xl text-yellow-600"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="stat-number">{{ total_sales }}</div>
+                        <div class="stat-label">Total Sales</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
+            <div class="flex flex-wrap gap-4">
+                <a href="{% url 'create_vendor' %}" class="btn-primary">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Create New Vendor
+                </a>
+                <a href="{% url 'admin_purchase_requests' %}" class="btn-primary bg-orange-600 hover:bg-orange-700">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    Purchase Requests
+                </a>
+                <a href="{% url 'admin_user_management' %}" class="btn-primary bg-red-600 hover:bg-red-700">
+                    <i class="fas fa-users-cog mr-2"></i>
+                    Manage Users
+                </a>
+                <a href="{% url 'admin_sold_projects' %}" class="btn-primary bg-green-600 hover:bg-green-700">
+                    <i class="fas fa-shopping-bag mr-2"></i>
+                    Sold Projects
+                </a>
+                <a href="/admin/" class="btn-secondary">
+                    <i class="fas fa-cogs mr-2"></i>
+                    Django Admin
+                </a>
+                <a href="{% url 'project_list' %}" class="btn-secondary">
+                    <i class="fas fa-eye mr-2"></i>
+                    View Marketplace
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Recent Vendors -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Recent Vendors</h2>
+                
+                {% if recent_vendors %}
+                    <div class="space-y-4">
+                        {% for vendor in recent_vendors %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center">
+                                {% if vendor.profile_picture %}
+                                    <img class="h-10 w-10 rounded-full object-cover mr-3" src="{{ vendor.profile_picture.url }}" alt="{{ vendor.user.get_full_name }}">
+                                {% else %}
+                                    <div class="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center mr-3">
+                                        <i class="fas fa-user text-white text-sm"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">{{ vendor.user.get_full_name|default:vendor.user.username }}</div>
+                                    <div class="text-sm text-gray-500">{{ vendor.company_name|default:"No company" }}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm text-gray-500">{{ vendor.created_at|date:"M d" }}</div>
+                                <div class="text-xs text-gray-400">{{ vendor.user.projects.count }} projects</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-store text-3xl text-gray-300 mb-3"></i>
+                        <p class="text-gray-500">No vendors yet</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Projects -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Recent Projects</h2>
+                
+                {% if recent_projects %}
+                    <div class="space-y-4">
+                        {% for project in recent_projects %}
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center">
+                                {% if project.thumbnail %}
+                                    <img class="h-10 w-10 rounded-lg object-cover mr-3" src="{{ project.thumbnail.url }}" alt="{{ project.title }}">
+                                {% else %}
+                                    <div class="h-10 w-10 rounded-lg bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center mr-3">
+                                        <i class="fas fa-project-diagram text-white text-sm"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <div class="text-sm font-medium text-gray-900">{{ project.title|truncatechars:30 }}</div>
+                                    <div class="text-sm text-gray-500">by {{ project.seller.get_full_name|default:project.seller.username }}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-medium text-gray-900">${{ project.price }}</div>
+                                <div class="text-xs text-gray-400">{{ project.views_count }} views</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-project-diagram text-3xl text-gray-300 mb-3"></i>
+                        <p class="text-gray-500">No projects yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,348 @@
+{% extends 'auth_base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-user-plus text-white text-2xl"></i>
+                </div>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-900 dark:text-white">
+                Create Account
+            </h2>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                Join SahanTech Solutions today
+            </p>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="card">
+            <form method="post" class="auth-form space-y-6">
+                {% csrf_token %}
+                
+                <!-- User Type Selection -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-users mr-2"></i>Account Type
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="user-type-option">
+                            <input type="radio" name="user_type" value="student" checked class="sr-only">
+                            <div class="user-type-card">
+                                <i class="fas fa-graduation-cap text-2xl mb-2"></i>
+                                <span class="font-medium">Student</span>
+                                <p class="text-xs text-slate-500 mt-1">Individual developer</p>
+                            </div>
+                        </label>
+                        <label class="user-type-option">
+                            <input type="radio" name="user_type" value="enterprise" class="sr-only">
+                            <div class="user-type-card">
+                                <i class="fas fa-building text-2xl mb-2"></i>
+                                <span class="font-medium">Enterprise</span>
+                                <p class="text-xs text-slate-500 mt-1">Business account</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Username Field -->
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                        <i class="fas fa-user mr-2"></i>Username
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-red-500 text-sm mt-1">
+                            {{ form.username.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="id_email" class="form-label">
+                        <i class="fas fa-envelope mr-2"></i>Email Address
+                    </label>
+                    <input type="email" 
+                           name="email" 
+                           id="id_email" 
+                           class="form-input" 
+                           placeholder="Enter your email"
+                           required>
+                </div>
+
+                <!-- Company Name (for Enterprise) -->
+                <div class="form-group" id="company-field" style="display: none;">
+                    <label for="id_company_name" class="form-label">
+                        <i class="fas fa-building mr-2"></i>Company Name
+                    </label>
+                    <input type="text" 
+                           name="company_name" 
+                           id="id_company_name" 
+                           class="form-input" 
+                           placeholder="Enter your company name">
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}" class="form-label">
+                        <i class="fas fa-lock mr-2"></i>Password
+                    </label>
+                    <div class="relative">
+                        {{ form.password1 }}
+                        <button type="button" 
+                                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                onclick="togglePassword('{{ form.password1.id_for_label }}')">
+                            <i class="fas fa-eye" id="{{ form.password1.id_for_label }}-icon"></i>
+                        </button>
+                    </div>
+                    {% if form.password1.errors %}
+                        <div class="text-red-500 text-sm mt-1">
+                            {{ form.password1.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}" class="form-label">
+                        <i class="fas fa-lock mr-2"></i>Confirm Password
+                    </label>
+                    <div class="relative">
+                        {{ form.password2 }}
+                        <button type="button" 
+                                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                onclick="togglePassword('{{ form.password2.id_for_label }}')">
+                            <i class="fas fa-eye" id="{{ form.password2.id_for_label }}-icon"></i>
+                        </button>
+                    </div>
+                    {% if form.password2.errors %}
+                        <div class="text-red-500 text-sm mt-1">
+                            {{ form.password2.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Terms and Privacy -->
+                <div class="flex items-start">
+                    <input type="checkbox" 
+                           id="terms" 
+                           name="terms" 
+                           class="w-4 h-4 text-blue-600 bg-slate-100 border-slate-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-slate-800 focus:ring-2 dark:bg-slate-700 dark:border-slate-600 mt-1"
+                           required>
+                    <label for="terms" class="ml-2 text-sm text-slate-600 dark:text-slate-400">
+                        I agree to the 
+                        <a href="#" class="text-blue-600 hover:text-blue-500 dark:text-blue-400">Terms of Service</a>
+                        and 
+                        <a href="#" class="text-blue-600 hover:text-blue-500 dark:text-blue-400">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary w-full">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Create Account
+                </button>
+
+                <!-- Divider -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-300 dark:border-slate-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white dark:bg-slate-800 text-slate-500">Or sign up with</span>
+                    </div>
+                </div>
+
+                <!-- Social Registration Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" class="btn-secondary">
+                        <i class="fab fa-google mr-2"></i>
+                        Google
+                    </button>
+                    <button type="button" class="btn-secondary">
+                        <i class="fab fa-github mr-2"></i>
+                        GitHub
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Sign In Link -->
+        <div class="text-center">
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                Already have an account?
+                <a href="{% url 'login' %}" class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400">
+                    Sign in here
+                </a>
+            </p>
+        </div>
+
+        <!-- Benefits -->
+        <div class="mt-8 grid grid-cols-1 gap-4">
+            <div class="flex items-center space-x-3 text-sm text-slate-600 dark:text-slate-400">
+                <div class="w-8 h-8 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-check text-green-600 dark:text-green-400 text-xs"></i>
+                </div>
+                <span>Free account with instant access</span>
+            </div>
+            <div class="flex items-center space-x-3 text-sm text-slate-600 dark:text-slate-400">
+                <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-download text-blue-600 dark:text-blue-400 text-xs"></i>
+                </div>
+                <span>Download purchased projects anytime</span>
+            </div>
+            <div class="flex items-center space-x-3 text-sm text-slate-600 dark:text-slate-400">
+                <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-star text-purple-600 dark:text-purple-400 text-xs"></i>
+                </div>
+                <span>Rate and review projects</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.user-type-option input:checked + .user-type-card {
+    @apply bg-blue-50 dark:bg-blue-900/20 border-blue-500 text-blue-700 dark:text-blue-300;
+}
+
+.user-type-card {
+    @apply w-full p-4 text-center border-2 border-slate-200 dark:border-slate-700 rounded-xl cursor-pointer transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-600;
+}
+
+.form-input {
+    @apply w-full px-4 py-3 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(inputId + '-icon');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const userTypeRadios = document.querySelectorAll('input[name="user_type"]');
+    const companyField = document.getElementById('company-field');
+    
+    // Show/hide company field based on user type
+    userTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'enterprise') {
+                companyField.style.display = 'block';
+                document.getElementById('id_company_name').required = true;
+            } else {
+                companyField.style.display = 'none';
+                document.getElementById('id_company_name').required = false;
+            }
+        });
+    });
+    
+    // Form validation
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input[required]');
+    
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+    });
+    
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        inputs.forEach(input => {
+            if (!validateField(input)) {
+                isValid = false;
+            }
+        });
+        
+        // Check terms checkbox
+        const termsCheckbox = document.getElementById('terms');
+        if (!termsCheckbox.checked) {
+            SahanTech.showNotification('Please accept the terms and conditions', 'error');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+    
+    function validateField(field) {
+        const value = field.value.trim();
+        let isValid = true;
+        
+        if (field.required && value === '') {
+            showFieldError(field, 'This field is required');
+            isValid = false;
+        } else if (field.type === 'email' && value && !isValidEmail(value)) {
+            showFieldError(field, 'Please enter a valid email address');
+            isValid = false;
+        } else if (field.name === 'password1' && value && value.length < 8) {
+            showFieldError(field, 'Password must be at least 8 characters long');
+            isValid = false;
+        } else if (field.name === 'password2') {
+            const password1 = document.getElementById('id_password1').value;
+            if (value && value !== password1) {
+                showFieldError(field, 'Passwords do not match');
+                isValid = false;
+            }
+        } else {
+            clearFieldError(field);
+        }
+        
+        return isValid;
+    }
+    
+    function showFieldError(field, message) {
+        field.classList.add('border-red-500');
+        field.classList.remove('border-slate-300');
+        
+        // Remove existing error message
+        const existingError = field.parentNode.querySelector('.field-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        
+        // Add new error message
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'field-error text-red-500 text-sm mt-1';
+        errorDiv.textContent = message;
+        field.parentNode.appendChild(errorDiv);
+    }
+    
+    function clearFieldError(field) {
+        field.classList.remove('border-red-500');
+        field.classList.add('border-slate-300');
+        
+        const existingError = field.parentNode.querySelector('.field-error');
+        if (existingError) {
+            existingError.remove();
+        }
+    }
+    
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+});
+</script>
+{% endblock %}

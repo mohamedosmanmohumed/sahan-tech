@@ -1,0 +1,215 @@
+{% extends 'auth_base.html' %}
+{% load static %}
+
+{% block title %}Login - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Enhanced Header -->
+        <div class="text-center">
+            <div class="flex justify-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center shadow-2xl group-hover:scale-110 transition-all duration-300">
+                    <i class="fas fa-code text-white text-3xl"></i>
+                </div>
+            </div>
+            <h2 class="text-4xl font-bold text-white mb-4">
+                Welcome Back
+            </h2>
+            <p class="text-lg text-slate-300 leading-relaxed">
+                Sign in to your SahanTech account and continue building amazing projects
+            </p>
+        </div>
+
+        <!-- Enhanced Login Form -->
+        <div class="card bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 shadow-2xl">
+            <form method="post" class="space-y-8 p-8">
+                {% csrf_token %}
+                
+                <!-- Enhanced Username Field -->
+                <div class="form-group">
+                    <label for="id_username" class="form-label text-lg">
+                        <i class="fas fa-user mr-3 text-blue-400"></i>Username
+                    </label>
+                    <input type="text" 
+                           name="username" 
+                           id="id_username" 
+                           class="form-input text-lg py-4" 
+                           placeholder="Enter your username"
+                           required>
+                </div>
+
+                <!-- Enhanced Password Field -->
+                <div class="form-group">
+                    <label for="id_password" class="form-label text-lg">
+                        <i class="fas fa-lock mr-3 text-blue-400"></i>Password
+                    </label>
+                    <div class="relative">
+                        <input type="password" 
+                               name="password" 
+                               id="id_password" 
+                               class="form-input text-lg py-4 pr-16" 
+                               placeholder="Enter your password"
+                               required>
+                        <button type="button" 
+                                class="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-300 transition-colors duration-200 p-2 rounded-lg hover:bg-slate-700/50"
+                                onclick="togglePassword('id_password')">
+                            <i class="fas fa-eye" id="id_password-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Enhanced Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center group cursor-pointer">
+                        <input type="checkbox" 
+                               name="remember_me" 
+                               class="w-5 h-5 text-blue-600 bg-slate-700 border-slate-600 rounded-lg focus:ring-blue-500 focus:ring-2 transition-all duration-200">
+                        <span class="ml-3 text-slate-300 group-hover:text-white transition-colors duration-200">Remember me</span>
+                    </label>
+                    <a href="#" class="text-blue-400 hover:text-blue-300 transition-colors duration-200 font-medium">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <!-- Enhanced Submit Button -->
+                <button type="submit" class="btn-primary w-full text-lg py-4 group">
+                    <i class="fas fa-sign-in-alt mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                    Sign In
+                </button>
+
+                <!-- Enhanced Divider -->
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-slate-600"></div>
+                    </div>
+                    <div class="relative flex justify-center text-lg">
+                        <span class="px-4 bg-slate-800 text-slate-400">Or continue with</span>
+                    </div>
+                </div>
+
+                <!-- Enhanced Social Login Buttons -->
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" class="btn-secondary group">
+                        <i class="fab fa-google mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                        Google
+                    </button>
+                    <button type="button" class="btn-secondary group">
+                        <i class="fab fa-github mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                        GitHub
+                    </button>
+                </div>
+
+                <!-- Enhanced Sign Up Link -->
+                <div class="text-center pt-4">
+                    <p class="text-slate-400">
+                        Don't have an account? 
+                        <a href="{% url 'register' %}" class="text-blue-400 hover:text-blue-300 font-semibold transition-colors duration-200 group">
+                            Sign up here
+                            <i class="fas fa-arrow-right ml-1 group-hover:translate-x-1 transition-transform duration-200"></i>
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Enhanced Features -->
+        <div class="text-center space-y-4">
+            <div class="flex items-center justify-center space-x-6 text-slate-400">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-shield-alt text-green-400"></i>
+                    <span class="text-sm">Secure</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-bolt text-yellow-400"></i>
+                    <span class="text-sm">Fast</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-mobile-alt text-blue-400"></i>
+                    <span class="text-sm">Mobile</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Background Elements -->
+<div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+    <div class="absolute top-1/2 left-0 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enhanced password toggle functionality
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(inputId + '-icon');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+        icon.title = 'Hide password';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+        icon.title = 'Show password';
+    }
+}
+
+// Enhanced form interactions
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const inputs = form.querySelectorAll('input[type="text"], input[type="password"]');
+    
+    // Add focus effects
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('ring-2', 'ring-blue-500/50');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('ring-2', 'ring-blue-500/50');
+        });
+    });
+    
+    // Enhanced form submission
+    form.addEventListener('submit', function(e) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-3"></i>Signing In...';
+        submitBtn.disabled = true;
+        
+        // Re-enable after a delay (in case of errors)
+        setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }, 5000);
+    });
+});
+
+// Enhanced animations
+const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('animate-fade-in');
+        }
+    });
+}, observerOptions);
+
+// Observe elements for animation
+document.addEventListener('DOMContentLoaded', function() {
+    const elements = document.querySelectorAll('.card, .form-group');
+    elements.forEach(el => observer.observe(el));
+});
+</script>
+{% endblock %}

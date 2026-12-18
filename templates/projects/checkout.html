@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">Complete Your Purchase</h1>
+            <p class="text-slate-400">Secure checkout for your project</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Project Summary -->
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <h2 class="text-xl font-semibold text-white mb-4">
+                    <i class="fas fa-shopping-cart mr-2 text-blue-400"></i>
+                    Order Summary
+                </h2>
+                
+                <div class="space-y-4">
+                    <!-- Project Info -->
+                    <div class="flex items-start space-x-4">
+                        {% if project.thumbnail %}
+                            <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" 
+                                 class="w-16 h-16 rounded-lg object-cover">
+                        {% else %}
+                            <div class="w-16 h-16 bg-slate-700 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-code text-slate-400"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-white">{{ project.title }}</h3>
+                            <p class="text-sm text-slate-400 mt-1">{{ project.short_description }}</p>
+                            <div class="flex items-center space-x-2 mt-2">
+                                <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs">
+                                    {{ project.category.name }}
+                                </span>
+                                <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded text-xs">
+                                    {{ project.get_target_audience_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="border-t border-slate-700 pt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-slate-400">Project Price</span>
+                            <span class="text-white font-semibold">${{ project.price }}</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-slate-400">Platform Fee</span>
+                            <span class="text-white">$0.00</span>
+                        </div>
+                        <div class="border-t border-slate-700 pt-2 mt-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-semibold text-white">Total</span>
+                                <span class="text-2xl font-bold text-green-400">${{ project.price }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- What's Included -->
+                    <div class="border-t border-slate-700 pt-4">
+                        <h4 class="font-semibold text-white mb-3">What's Included:</h4>
+                        <ul class="space-y-2">
+                            {% for file in project.files.all %}
+                                <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                    <i class="fas fa-check text-green-400"></i>
+                                    <span>{{ file.get_file_type_display }} ({{ file.get_file_size_display }})</span>
+                                </li>
+                            {% endfor %}
+                            <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                <i class="fas fa-check text-green-400"></i>
+                                <span>5 Download Attempts</span>
+                            </li>
+                            <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                <i class="fas fa-check text-green-400"></i>
+                                <span>Lifetime Access</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <h2 class="text-xl font-semibold text-white mb-4">
+                    <i class="fas fa-credit-card mr-2 text-green-400"></i>
+                    Payment Details
+                </h2>
+
+                {% if existing_purchase and existing_purchase.payment_status == 'failed' %}
+                    <div class="bg-red-900/20 border border-red-500/50 rounded-lg p-4 mb-6">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-exclamation-triangle text-red-400"></i>
+                            <span class="text-red-300">Previous payment attempt failed. Please try again.</span>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- User Information -->
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-semibold text-white mb-4">
+                            <i class="fas fa-user mr-2 text-blue-400"></i>
+                            Your Information
+                        </h3>
+                        
+                        <div>
+                            <label for="{{ form.full_name.id_for_label }}" class="block text-sm font-medium text-white mb-2">
+                                Full Name
+                            </label>
+                            {{ form.full_name }}
+                        </div>
+                        
+                        <div>
+                            <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-white mb-2">
+                                Email Address
+                            </label>
+                            {{ form.email }}
+                        </div>
+                        
+                        <div>
+                            <label for="{{ form.phone.id_for_label }}" class="block text-sm font-medium text-white mb-2">
+                                Phone Number
+                            </label>
+                            {{ form.phone }}
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div>
+                        <label class="block text-sm font-medium text-white mb-3">Payment Method</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment_method" value="zaad" checked class="sr-only">
+                                <div class="payment-method-card">
+                                    <i class="fas fa-mobile-alt text-xl mb-2 text-green-400"></i>
+                                    <span class="font-medium">Zaad Service</span>
+                                </div>
+                            </label>
+                            <label class="payment-method-option">
+                                <input type="radio" name="payment_method" value="edahab" class="sr-only">
+                                <div class="payment-method-card">
+                                    <i class="fas fa-mobile-alt text-xl mb-2 text-blue-400"></i>
+                                    <span class="font-medium">Edahab</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Payment Info -->
+                    <div id="mobile-payment-info" class="bg-green-900/20 border border-green-500/50 rounded-lg p-4">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-mobile-alt text-green-400 mt-1"></i>
+                            <div>
+                                <h4 class="font-medium text-white">Mobile Payment</h4>
+                                <p class="text-sm text-slate-400 mt-1">
+                                    After clicking purchase, you'll receive a USSD code to dial on your phone to complete the payment.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Notice -->
+                    <div class="bg-slate-700/50 rounded-lg p-4">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-shield-alt text-green-400 mt-1"></i>
+                            <div>
+                                <h4 class="font-medium text-white">Secure Payment</h4>
+                                <p class="text-sm text-slate-400 mt-1">
+                                    Your payment information is encrypted and secure. We never store your card details.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Purchase Button -->
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-semibold py-4 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-lock mr-2"></i>
+                        Complete Purchase - ${{ project.price }}
+                    </button>
+
+                    <!-- Terms -->
+                    <p class="text-xs text-slate-400 text-center">
+                        By completing this purchase, you agree to our 
+                        <a href="#" class="text-blue-400 hover:text-blue-300">Terms of Service</a> and 
+                        <a href="#" class="text-blue-400 hover:text-blue-300">Privacy Policy</a>.
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Back to Project -->
+        <div class="text-center mt-8">
+            <a href="{{ project.get_absolute_url }}" class="inline-flex items-center text-slate-400 hover:text-white transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Project Details
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-method-option input:checked + .payment-method-card {
+    background-color: rgba(30, 58, 138, 0.5);
+    border-color: rgb(59, 130, 246);
+    color: rgb(147, 197, 253);
+}
+
+.payment-method-card {
+    background-color: rgb(51, 65, 85);
+    border: 2px solid rgb(71, 85, 105);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+    color: rgb(203, 213, 225);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.payment-method-card:hover {
+    background-color: rgb(71, 85, 105);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+    const mobilePaymentInfo = document.getElementById('mobile-payment-info');
+    
+    // Show mobile payment info by default since we only have mobile payments
+    mobilePaymentInfo.classList.remove('hidden');
+    
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            // Always show mobile payment info for both Zaad and Edahab
+            mobilePaymentInfo.classList.remove('hidden');
+        });
+    });
+});
+</script>
+{% endblock %}

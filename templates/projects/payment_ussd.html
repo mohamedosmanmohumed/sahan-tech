@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Complete Payment - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">Complete Your Payment</h1>
+            <p class="text-slate-400">Use {{ payment_method|title }} to complete your purchase</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Project Summary -->
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <h2 class="text-xl font-semibold text-white mb-4">
+                    <i class="fas fa-shopping-cart mr-2 text-blue-400"></i>
+                    What You're Buying
+                </h2>
+                
+                <div class="space-y-4">
+                    <!-- Project Info -->
+                    <div class="flex items-start space-x-4">
+                        {% if project.thumbnail %}
+                            <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" 
+                                 class="w-16 h-16 rounded-lg object-cover">
+                        {% else %}
+                            <div class="w-16 h-16 bg-slate-700 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-code text-slate-400"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-white">{{ project.title }}</h3>
+                            <p class="text-sm text-slate-400 mt-1">{{ project.short_description }}</p>
+                            <div class="flex items-center space-x-2 mt-2">
+                                <span class="px-2 py-1 bg-blue-900/50 text-blue-300 rounded text-xs">
+                                    {{ project.category.name }}
+                                </span>
+                                <span class="px-2 py-1 bg-green-900/50 text-green-300 rounded text-xs">
+                                    {{ project.get_target_audience_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="border-t border-slate-700 pt-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-semibold text-white">Total Amount</span>
+                            <span class="text-2xl font-bold text-green-400">${{ project.price }}</span>
+                        </div>
+                    </div>
+
+                    <!-- What's Included -->
+                    <div class="border-t border-slate-700 pt-4">
+                        <h4 class="font-semibold text-white mb-3">What's Included:</h4>
+                        <ul class="space-y-2">
+                            {% for file in project.files.all %}
+                                <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                    <i class="fas fa-check text-green-400"></i>
+                                    <span>{{ file.get_file_type_display }} ({{ file.get_file_size_display }})</span>
+                                </li>
+                            {% endfor %}
+                            <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                <i class="fas fa-check text-green-400"></i>
+                                <span>5 Download Attempts</span>
+                            </li>
+                            <li class="flex items-center space-x-2 text-sm text-slate-300">
+                                <i class="fas fa-check text-green-400"></i>
+                                <span>Lifetime Access</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Instructions -->
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <h2 class="text-xl font-semibold text-white mb-4">
+                    <i class="fas fa-mobile-alt mr-2 {% if payment_method == 'zaad' %}text-green-400{% else %}text-blue-400{% endif %}"></i>
+                    {{ payment_method|title }} Payment
+                </h2>
+
+                <!-- USSD Code Display -->
+                <div class="bg-slate-700 rounded-lg p-6 mb-6">
+                    <div class="text-center">
+                        <h3 class="text-lg font-semibold text-white mb-2">Dial this code on your phone:</h3>
+                        <div class="bg-slate-900 rounded-lg p-4 mb-4">
+                            <code class="text-2xl font-mono text-green-400" id="ussd-code">{{ ussd_code }}</code>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Auto Dial Button -->
+                            <button onclick="dialUSSD()" class="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                                <i class="fas fa-phone mr-2"></i>
+                                Auto Dial
+                            </button>
+                            
+                            <!-- Copy Button -->
+                            <button onclick="copyUSSD()" class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                                <i class="fas fa-copy mr-2"></i>
+                                Copy Code
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="space-y-4">
+                    <div class="bg-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-900/20 border border-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-500/50 rounded-lg p-4">
+                        <h4 class="font-semibold text-white mb-2">
+                            <i class="fas fa-info-circle mr-2 {% if payment_method == 'zaad' %}text-green-400{% else %}text-blue-400{% endif %}"></i>
+                            How to Pay:
+                        </h4>
+                        <ol class="space-y-2 text-sm text-slate-300">
+                            <li class="flex items-start space-x-2">
+                                <span class="bg-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">1</span>
+                                <span>Click "Auto Dial" to automatically open your phone dialer, or copy the code manually</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="bg-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">2</span>
+                                <span>Dial the USSD code on your phone</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="bg-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">3</span>
+                                <span>Follow the prompts to complete the payment of ${{ amount }}</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <span class="bg-{% if payment_method == 'zaad' %}green{% else %}blue{% endif %}-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">4</span>
+                                <span>You'll receive a confirmation SMS once payment is successful</span>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <!-- WhatsApp Verification -->
+                    <div class="bg-green-900/20 border border-green-500/50 rounded-lg p-4">
+                        <div class="flex items-center space-x-2 mb-3">
+                            <i class="fab fa-whatsapp text-green-400"></i>
+                            <span class="text-green-300 font-medium">Verify Your Payment</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mb-3">
+                            After completing the USSD payment, please contact us on WhatsApp to verify your payment:
+                        </p>
+                        <div class="flex items-center justify-between bg-slate-700 rounded-lg p-3">
+                            <span class="text-white font-mono">{{ whatsapp_number }}</span>
+                            <div class="flex space-x-2">
+                                <button onclick="openWhatsApp()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    <i class="fab fa-whatsapp mr-2"></i>
+                                    Open WhatsApp
+                                </button>
+                                <button onclick="copyWhatsApp()" class="bg-slate-600 hover:bg-slate-500 text-white px-4 py-2 rounded-lg text-sm transition-colors">
+                                    <i class="fas fa-copy mr-2"></i>
+                                    Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Status -->
+                    <div class="bg-yellow-900/20 border border-yellow-500/50 rounded-lg p-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-clock text-yellow-400"></i>
+                            <span class="text-yellow-300 font-medium">Payment Status: Pending Verification</span>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-2">
+                            Your payment is being verified. You'll receive access once our team confirms your payment via WhatsApp.
+                        </p>
+                    </div>
+
+                    <!-- Support -->
+                    <div class="bg-slate-700/50 rounded-lg p-4">
+                        <h4 class="font-medium text-white mb-2">Need Help?</h4>
+                        <p class="text-sm text-slate-400">
+                            If you're having trouble with the payment, please contact our support team or try using a different payment method.
+                        </p>
+                        <div class="flex space-x-4 mt-3">
+                            <a href="#" class="text-blue-400 hover:text-blue-300 text-sm">
+                                <i class="fas fa-envelope mr-1"></i>
+                                Contact Support
+                            </a>
+                            <a href="{{ project.get_absolute_url }}" class="text-blue-400 hover:text-blue-300 text-sm">
+                                <i class="fas fa-arrow-left mr-1"></i>
+                                Back to Project
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="copy-success" class="fixed top-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300">
+            <i class="fas fa-check mr-2"></i>
+            USSD code copied to clipboard!
+        </div>
+    </div>
+</div>
+
+<script>
+function dialUSSD() {
+    const ussdCode = document.getElementById('ussd-code').textContent;
+    const encodedCode = encodeURIComponent(ussdCode);
+    
+    // Try to open the phone dialer with the USSD code
+    // This works on mobile devices
+    window.location.href = `tel:${encodedCode}`;
+}
+
+function copyUSSD() {
+    const ussdCode = document.getElementById('ussd-code').textContent;
+    
+    // Copy to clipboard
+    navigator.clipboard.writeText(ussdCode).then(function() {
+        // Show success message
+        const successMsg = document.getElementById('copy-success');
+        successMsg.classList.remove('translate-x-full');
+        
+        // Hide after 3 seconds
+        setTimeout(() => {
+            successMsg.classList.add('translate-x-full');
+        }, 3000);
+    }).catch(function(err) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = ussdCode;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        // Show success message
+        const successMsg = document.getElementById('copy-success');
+        successMsg.classList.remove('translate-x-full');
+        setTimeout(() => {
+            successMsg.classList.add('translate-x-full');
+        }, 3000);
+    });
+}
+
+function openWhatsApp() {
+    const whatsappNumber = '{{ whatsapp_number }}';
+    const projectTitle = '{{ project.title }}';
+    const amount = '{{ amount }}';
+    const message = `Hi, I just completed a payment of $${amount} for the project "${projectTitle}". Please verify my payment. Thank you.`;
+    const encodedMessage = encodeURIComponent(message);
+    
+    // Open WhatsApp with pre-filled message
+    window.open(`https://wa.me/${whatsappNumber.replace('+', '')}?text=${encodedMessage}`, '_blank');
+}
+
+function copyWhatsApp() {
+    const whatsappNumber = '{{ whatsapp_number }}';
+    
+    // Copy WhatsApp number to clipboard
+    navigator.clipboard.writeText(whatsappNumber).then(function() {
+        // Show success message
+        const successMsg = document.getElementById('copy-success');
+        successMsg.textContent = 'WhatsApp number copied to clipboard!';
+        successMsg.classList.remove('translate-x-full');
+        
+        // Hide after 3 seconds
+        setTimeout(() => {
+            successMsg.classList.add('translate-x-full');
+        }, 3000);
+    });
+}
+
+// Auto-refresh page every 30 seconds to check payment status
+// In a real implementation, you'd use WebSockets or polling
+setTimeout(() => {
+    window.location.reload();
+}, 30000);
+</script>
+{% endblock %}

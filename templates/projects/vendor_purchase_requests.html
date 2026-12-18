@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Purchase Requests - Vendor Dashboard{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-3xl font-bold text-white mb-2">Purchase Requests</h1>
+                <p class="text-slate-400">Manage payment verifications for your projects</p>
+            </div>
+            <a href="{% url 'vendor_dashboard' %}" class="btn-secondary">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+        {% if purchase_requests %}
+            <div class="space-y-6">
+                {% for purchase in purchase_requests %}
+                    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Project Info -->
+                            <div class="lg:col-span-1">
+                                <div class="flex items-start space-x-4">
+                                    {% if purchase.project.thumbnail %}
+                                        <img src="{{ purchase.project.thumbnail.url }}" alt="{{ purchase.project.title }}" 
+                                             class="w-16 h-16 rounded-lg object-cover">
+                                    {% else %}
+                                        <div class="w-16 h-16 bg-slate-700 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-code text-slate-400"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h3 class="font-semibold text-white">{{ purchase.project.title }}</h3>
+                                        <p class="text-sm text-slate-400 mt-1">{{ purchase.project.category.name }}</p>
+                                        <p class="text-lg font-bold text-green-400 mt-2">${{ purchase.amount_paid }}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Customer Info -->
+                            <div class="lg:col-span-1">
+                                <h4 class="font-semibold text-white mb-3">Customer Information</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-user text-slate-400"></i>
+                                        <span class="text-slate-300">{{ purchase.buyer.username }}</span>
+                                    </div>
+                                    {% if purchase.notes %}
+                                        <div class="bg-slate-700/50 rounded-lg p-3 space-y-2">
+                                            <h5 class="text-sm font-semibold text-slate-200 mb-2">
+                                                <i class="fas fa-info-circle mr-1"></i>Customer Details
+                                            </h5>
+                                            <div class="text-slate-300 text-sm leading-relaxed">
+                                                {{ purchase.notes|linebreaks }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-clock text-slate-400"></i>
+                                        <span class="text-slate-300">{{ purchase.purchase_date|date:"M d, Y H:i" }}</span>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <i class="fas fa-credit-card text-slate-400"></i>
+                                        <span class="text-slate-300">{{ purchase.get_payment_method_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="lg:col-span-1">
+                                <h4 class="font-semibold text-white mb-3">Actions</h4>
+                                <div class="space-y-3">
+                                    <form method="post" action="{% url 'update_purchase_status' purchase.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="w-full bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                                            <i class="fas fa-check mr-2"></i>
+                                            Approve Payment
+                                        </button>
+                                    </form>
+                                    
+                                    <form method="post" action="{% url 'update_purchase_status' purchase.id %}" class="inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg" 
+                                                onclick="return confirm('Are you sure you want to reject this payment?')">
+                                            <i class="fas fa-times mr-2"></i>
+                                            Reject Payment
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-20">
+                <div class="w-32 h-32 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <i class="fas fa-shopping-cart text-slate-400 text-5xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-white mb-4">No Purchase Requests</h3>
+                <p class="text-slate-400 mb-8 text-lg max-w-2xl mx-auto">
+                    You don't have any pending purchase requests at the moment. When customers purchase your projects, they'll appear here for verification.
+                </p>
+                <a href="{% url 'vendor_dashboard' %}" class="btn-primary">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

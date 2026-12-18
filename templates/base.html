@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SahanTech Solutions - Project Marketplace{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Config for 2025 Dark Mode -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#0f172a',
+                            100: '#1e293b',
+                            200: '#334155',
+                            300: '#475569',
+                            400: '#64748b',
+                            500: '#94a3b8',
+                            600: '#cbd5e1',
+                            700: '#e2e8f0',
+                            800: '#f1f5f9',
+                            900: '#f8fafc',
+                        },
+                        neon: {
+                            blue: '#00d4ff',
+                            purple: '#a855f7',
+                            pink: '#ec4899',
+                            green: '#10b981',
+                        }
+                    },
+                    animation: {
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #00d4ff, 0 0 10px #00d4ff, 0 0 15px #00d4ff' },
+                            '100%': { boxShadow: '0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 30px #00d4ff' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link href="{% static 'css/modern.css' %}" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    
+    <!-- 2025 Dark Mode Styles -->
+    <style>
+        .glass-effect {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+        }
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #00d4ff, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .cyber-border {
+            border-image: linear-gradient(45deg, #00d4ff, #a855f7) 1;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="dark h-full min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-slate-100 font-inter relative overflow-x-hidden">
+    <!-- Animated Background Effects -->
+    <div class="fixed inset-0 z-0">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-blue/10 rounded-full blur-3xl animate-pulse-slow"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-neon-purple/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1s;"></div>
+        <div class="absolute top-3/4 left-1/2 w-64 h-64 bg-neon-pink/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </div>
+    
+    <!-- Main Content Wrapper -->
+    <div class="relative z-10">
+    <!-- Enhanced Navigation -->
+    <nav class="glass-effect sticky top-0 z-50 shadow-2xl border-b border-slate-600/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Enhanced Logo -->
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-all duration-300 shadow-lg">
+                            <i class="fas fa-code text-white text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                            SahanTech
+                        </span>
+                    </a>
+                </div>
+
+                <!-- Enhanced Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-2">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'home' %}" class="nav-link group">
+                            <i class="fas fa-home mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                            Home
+                        </a>
+                        <a href="{% url 'project_list' %}" class="nav-link group">
+                            <i class="fas fa-th-large mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                            Projects
+                        </a>
+                        
+                        {% if user.userprofile.user_type == 'vendor' %}
+                            <a href="{% url 'vendor_dashboard' %}" class="nav-link group">
+                                <i class="fas fa-tachometer-alt mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                Dashboard
+                            </a>
+                            <a href="{% url 'vendor_projects' %}" class="nav-link group">
+                                <i class="fas fa-project-diagram mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                My Projects
+                            </a>
+                        {% elif user.is_staff %}
+                            <a href="{% url 'admin_dashboard' %}" class="nav-link group">
+                                <i class="fas fa-tachometer-alt mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                Admin Dashboard
+                            </a>
+                            <a href="/admin/" class="nav-link group">
+                                <i class="fas fa-database mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                Django Admin
+                            </a>
+                        {% else %}
+                            <a href="{% url 'my_purchases' %}" class="nav-link group">
+                                <i class="fas fa-shopping-bag mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                My Purchases
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    <a href="{% url 'profile' %}" class="nav-link group">
+                        <i class="fas fa-user mr-2 group-hover:scale-110 transition-transform duration-200"></i>Profile
+                    </a>
+                </div>
+
+                <!-- Enhanced User Actions -->
+                <div class="flex items-center space-x-4">
+                    <!-- Dark Mode Indicator -->
+                    <div class="p-3 rounded-xl bg-slate-800/80 text-slate-400 border border-slate-700/50 shadow-lg">
+                        <i class="fas fa-moon text-lg"></i>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <!-- Enhanced User Menu -->
+                        <div class="relative group">
+                            <button class="flex items-center space-x-3 p-3 rounded-xl hover:bg-slate-800/80 transition-all duration-200 border border-transparent hover:border-slate-700/50">
+                                <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center shadow-lg">
+                                    <span class="text-white text-sm font-semibold">{{ user.username|first|upper }}</span>
+                                </div>
+                                <span class="hidden sm:block text-slate-300 font-medium">{{ user.username }}</span>
+                                <i class="fas fa-chevron-down text-xs text-slate-400 group-hover:rotate-180 transition-transform duration-200"></i>
+                            </button>
+                            
+                            <!-- Enhanced Dropdown Menu -->
+                            <div class="absolute right-0 mt-3 w-56 bg-slate-800/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-slate-700/50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                                <div class="p-3">
+                                    <a href="{% url 'profile' %}" class="dropdown-item group">
+                                        <i class="fas fa-user mr-3 group-hover:scale-110 transition-transform duration-200"></i>Profile
+                                    </a>
+                                    <a href="{% url 'my_purchases' %}" class="dropdown-item group">
+                                        <i class="fas fa-shopping-bag mr-3 group-hover:scale-110 transition-transform duration-200"></i>My Purchases
+                                    </a>
+                                    <hr class="my-3 border-slate-700/50">
+                                    <a href="{% url 'logout' %}" class="dropdown-item text-red-400 hover:text-red-300 group">
+                                        <i class="fas fa-sign-out-alt mr-3 group-hover:scale-110 transition-transform duration-200"></i>Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-secondary group">
+                            <i class="fas fa-sign-in-alt mr-2 group-hover:scale-110 transition-transform duration-200"></i>Login
+                        </a>
+                        <a href="{% url 'register' %}" class="btn-primary group">
+                            <i class="fas fa-user-plus mr-2 group-hover:scale-110 transition-transform duration-200"></i>Sign Up
+                        </a>
+                    {% endif %}
+
+                    <!-- Enhanced Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-3 rounded-xl hover:bg-slate-800/80 transition-all duration-200 border border-transparent hover:border-slate-700/50">
+                        <i class="fas fa-bars text-slate-400 text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-slate-900/95 backdrop-blur-xl border-t border-slate-700/50">
+            <div class="px-4 py-4 space-y-2">
+                <a href="{% url 'home' %}" class="mobile-nav-link group">
+                    <i class="fas fa-home mr-3 group-hover:scale-110 transition-transform duration-200"></i>Home
+                </a>
+                <a href="{% url 'project_list' %}" class="mobile-nav-link group">
+                    <i class="fas fa-grid-3x3 mr-3 group-hover:scale-110 transition-transform duration-200"></i>Projects
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'my_purchases' %}" class="mobile-nav-link group">
+                        <i class="fas fa-shopping-bag mr-3 group-hover:scale-110 transition-transform duration-200"></i>My Purchases
+                    </a>
+                    <a href="{% url 'profile' %}" class="mobile-nav-link group">
+                        <i class="fas fa-user mr-3 group-hover:scale-110 transition-transform duration-200"></i>Profile
+                    </a>
+                    <a href="{% url 'logout' %}" class="mobile-nav-link text-red-400 hover:text-red-300 group">
+                        <i class="fas fa-sign-out-alt mr-3 group-hover:scale-110 transition-transform duration-200"></i>Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="mobile-nav-link group">
+                        <i class="fas fa-sign-in-alt mr-3 group-hover:scale-110 transition-transform duration-200"></i>Login
+                    </a>
+                    <a href="{% url 'register' %}" class="mobile-nav-link group">
+                        <i class="fas fa-user-plus mr-3 group-hover:scale-110 transition-transform duration-200"></i>Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Enhanced Messages -->
+    {% if messages %}
+        <div class="fixed top-24 right-6 z-50 space-y-3">
+            {% for message in messages %}
+                <div class="message-alert message-{{ message.tags }} animate-slide-in shadow-2xl">
+                    <div class="flex items-center">
+                        {% if message.tags == 'success' %}
+                            <i class="fas fa-check-circle mr-3 text-green-500"></i>
+                        {% elif message.tags == 'error' %}
+                            <i class="fas fa-exclamation-circle mr-3 text-red-500"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fas fa-exclamation-triangle mr-3 text-yellow-500"></i>
+                        {% else %}
+                            <i class="fas fa-info-circle mr-3 text-blue-500"></i>
+                        {% endif %}
+                        <span class="font-medium">{{ message }}</span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4 p-1 rounded-lg hover:bg-slate-200/20 transition-colors duration-200">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="bg-slate-900/80 backdrop-blur-xl border-t border-slate-700/50 mt-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                            <i class="fas fa-code text-white text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                            SahanTech Solutions
+                        </span>
+                    </div>
+                    <p class="text-slate-400 mb-6 text-lg leading-relaxed max-w-2xl">
+                        Your premier destination for high-quality software projects. Connect students and enterprises through innovative solutions that drive digital transformation.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="social-link group">
+                            <i class="fab fa-twitter group-hover:scale-110 transition-transform duration-200"></i>
+                        </a>
+                        <a href="#" class="social-link group">
+                            <i class="fab fa-linkedin group-hover:scale-110 transition-transform duration-200"></i>
+                        </a>
+                        <a href="#" class="social-link group">
+                            <i class="fab fa-github group-hover:scale-110 transition-transform duration-200"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-white mb-6 text-lg">Quick Links</h3>
+                    <ul class="space-y-3">
+                        <li><a href="{% url 'home' %}" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Home</span>
+                        </a></li>
+                        <li><a href="{% url 'project_list' %}" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Browse Projects</span>
+                        </a></li>
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">About Us</span>
+                        </a></li>
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Contact</span>
+                        </a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold text-white mb-6 text-lg">Support</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Help Center</span>
+                        </a></li>
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Terms of Service</span>
+                        </a></li>
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">Privacy Policy</span>
+                        </a></li>
+                        <li><a href="#" class="footer-link group">
+                            <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">FAQ</span>
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-700/50 mt-12 pt-8 text-center">
+                <p class="text-slate-400">
+                    © 2025 SahanTech Solutions. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    {% load static %}
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+    
+    <!-- Dark Mode Enforcer Script -->
+    <script>
+        // Enforce dark mode
+        document.addEventListener('DOMContentLoaded', function() {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.classList.add('dark');
+            document.body.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        });
+    </script>
+</body>
+</html>

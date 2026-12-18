@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- Enhanced Profile Header -->
+    <div class="card mb-12 bg-gradient-to-r from-slate-800 to-slate-700 border-0 shadow-2xl">
+        <div class="flex flex-col md:flex-row items-start md:items-center space-y-6 md:space-y-0 md:space-x-8 p-8">
+            <!-- Enhanced Profile Picture -->
+            <div class="relative group">
+                <div class="w-32 h-32 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-3xl flex items-center justify-center shadow-2xl group-hover:scale-105 transition-transform duration-300">
+                    {% if user_profile.profile_picture %}
+                        <img src="{{ user_profile.profile_picture.url }}" alt="{{ user.username }}" class="w-32 h-32 rounded-3xl object-cover">
+                    {% else %}
+                        <span class="text-white text-4xl font-bold">{{ user.username|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full border-4 border-slate-800 flex items-center justify-center">
+                    <i class="fas fa-check text-white text-xs"></i>
+                </div>
+            </div>
+            
+            <!-- Enhanced Profile Info -->
+            <div class="flex-1 space-y-4">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-3">{{ user.username }}</h1>
+                    <div class="flex items-center space-x-6 text-slate-300 mb-6">
+                        <span class="flex items-center text-lg">
+                            {% if user_profile.user_type == 'enterprise' %}
+                                <i class="fas fa-building mr-3 text-blue-400 text-xl"></i>
+                                Enterprise Account
+                            {% else %}
+                                <i class="fas fa-graduation-cap mr-3 text-green-400 text-xl"></i>
+                                Student Account
+                            {% endif %}
+                        </span>
+                        <span class="flex items-center text-lg">
+                            <i class="fas fa-calendar mr-3 text-purple-400 text-xl"></i>
+                            Joined {{ user.date_joined|date:"M Y" }}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if user_profile.company_name %}
+                    <div class="flex items-center space-x-3 p-4 bg-slate-700/50 rounded-2xl border border-slate-600/50">
+                        <i class="fas fa-building text-blue-400 text-xl"></i>
+                        <span class="text-lg text-slate-300 font-medium">{{ user_profile.company_name }}</span>
+                    </div>
+                {% endif %}
+                
+                {% if user_profile.bio %}
+                    <p class="text-slate-300 text-lg leading-relaxed max-w-2xl">{{ user_profile.bio }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Enhanced Edit Button -->
+            <div>
+                <button class="btn-primary text-lg px-8 py-4 group">
+                    <i class="fas fa-edit mr-3 group-hover:scale-110 transition-transform duration-200"></i>
+                    Edit Profile
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-12">
+            <!-- Enhanced My Projects (if seller) -->
+            {% if user_projects %}
+                <div class="card">
+                    <div class="flex items-center justify-between mb-8">
+                        <h2 class="text-3xl font-bold text-white">
+                            <i class="fas fa-code mr-4 text-blue-500"></i>
+                            My Projects ({{ user_projects.count }})
+                        </h2>
+                        <a href="{% url 'create_project' %}" class="btn-primary group">
+                            <i class="fas fa-plus mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                            Add Project
+                        </a>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        {% for project in user_projects|slice:":5" %}
+                            <div class="flex items-center space-x-6 p-6 bg-slate-700/30 rounded-2xl border border-slate-600/30 hover:bg-slate-700/50 transition-all duration-300 group">
+                                <div class="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-code text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-white text-xl mb-2 group-hover:text-blue-400 transition-colors duration-200">
+                                        {{ project.title }}
+                                    </h3>
+                                    <p class="text-slate-400 mb-3 leading-relaxed">{{ project.short_description|truncatechars:120 }}</p>
+                                    <div class="flex items-center space-x-6 text-sm text-slate-500">
+                                        <span class="flex items-center">
+                                            <i class="fas fa-eye mr-2 text-blue-400"></i>{{ project.views_count }} views
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-download mr-2 text-green-400"></i>{{ project.downloads_count }} downloads
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-dollar-sign mr-2 text-yellow-400"></i>${{ project.price }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <a href="{{ project.get_absolute_url }}" class="btn-secondary text-sm px-4 py-2 group">
+                                        <i class="fas fa-eye mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                        View
+                                    </a>
+                                    <a href="{% url 'edit_project' project.id %}" class="btn-primary text-sm px-4 py-2 group">
+                                        <i class="fas fa-edit mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                        Edit
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if user_projects.count > 5 %}
+                        <div class="text-center mt-8">
+                            <a href="{% url 'vendor_projects' %}" class="btn-secondary text-lg px-8 py-4 group">
+                                <i class="fas fa-arrow-right mr-3 group-hover:translate-x-1 transition-transform duration-200"></i>
+                                View All Projects
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <!-- Enhanced My Purchases -->
+            {% if user_purchases %}
+                <div class="card">
+                    <h2 class="text-3xl font-bold text-white mb-8">
+                        <i class="fas fa-shopping-bag mr-4 text-green-500"></i>
+                        My Purchases ({{ user_purchases.count }})
+                    </h2>
+                    
+                    <div class="space-y-6">
+                        {% for purchase in user_purchases|slice:":5" %}
+                            <div class="flex items-center space-x-6 p-6 bg-slate-700/30 rounded-2xl border border-slate-600/30 hover:bg-slate-700/50 transition-all duration-300 group">
+                                <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                    <i class="fas fa-download text-white text-2xl"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-white text-xl mb-2 group-hover:text-green-400 transition-colors duration-200">
+                                        {{ purchase.project.title }}
+                                    </h3>
+                                    <p class="text-slate-400 mb-3">Purchased on {{ purchase.purchase_date|date:"M d, Y" }}</p>
+                                    <div class="flex items-center space-x-6 text-sm text-slate-500">
+                                        <span class="flex items-center">
+                                            <i class="fas fa-user mr-2 text-blue-400"></i>{{ purchase.project.seller.username }}
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-dollar-sign mr-2 text-yellow-400"></i>${{ purchase.purchase_price }}
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fas fa-download mr-2 text-green-400"></i>{{ purchase.download_count }} downloads
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <a href="{{ purchase.project.get_absolute_url }}" class="btn-secondary text-sm px-4 py-2 group">
+                                        <i class="fas fa-eye mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                        View
+                                    </a>
+                                    <a href="#" class="btn-primary text-sm px-4 py-2 group">
+                                        <i class="fas fa-download mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                                        Download
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if user_purchases.count > 5 %}
+                        <div class="text-center mt-8">
+                            <a href="{% url 'my_purchases' %}" class="btn-secondary text-lg px-8 py-4 group">
+                                <i class="fas fa-arrow-right mr-3 group-hover:translate-x-1 transition-transform duration-200"></i>
+                                View All Purchases
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Enhanced Sidebar -->
+        <div class="space-y-8">
+            <!-- Enhanced Account Stats -->
+            <div class="card">
+                <h3 class="text-xl font-semibold text-white mb-6">
+                    <i class="fas fa-chart-bar mr-3 text-blue-500"></i>
+                    Account Stats
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-slate-700/30 rounded-xl">
+                        <span class="text-slate-400">Total Projects</span>
+                        <span class="text-2xl font-bold text-blue-400">{{ user_projects.count|default:"0" }}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-700/30 rounded-xl">
+                        <span class="text-slate-400">Total Purchases</span>
+                        <span class="text-2xl font-bold text-green-400">{{ user_purchases.count|default:"0" }}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-4 bg-slate-700/30 rounded-xl">
+                        <span class="text-slate-400">Member Since</span>
+                        <span class="text-lg font-semibold text-purple-400">{{ user.date_joined|date:"M Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Quick Actions -->
+            <div class="card">
+                <h3 class="text-xl font-semibold text-white mb-6">
+                    <i class="fas fa-bolt mr-3 text-yellow-500"></i>
+                    Quick Actions
+                </h3>
+                <div class="space-y-3">
+                    <a href="{% url 'create_project' %}" class="w-full btn-primary text-center group">
+                        <i class="fas fa-plus mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                        Create Project
+                    </a>
+                    <a href="{% url 'project_list' %}" class="w-full btn-secondary text-center group">
+                        <i class="fas fa-search mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                        Browse Projects
+                    </a>
+                    <a href="#" class="w-full btn-secondary text-center group">
+                        <i class="fas fa-cog mr-2 group-hover:scale-110 transition-transform duration-200"></i>
+                        Settings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Enhanced Account Type Info -->
+            <div class="card">
+                <h3 class="text-xl font-semibold text-white mb-6">
+                    <i class="fas fa-info-circle mr-3 text-blue-500"></i>
+                    Account Type
+                </h3>
+                <div class="p-4 bg-slate-700/30 rounded-xl border border-slate-600/30">
+                    {% if user_profile.user_type == 'enterprise' %}
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-building text-blue-400 text-2xl"></i>
+                            <div>
+                                <p class="font-semibold text-white">Enterprise Account</p>
+                                <p class="text-sm text-slate-400">Full access to all features</p>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-graduation-cap text-green-400 text-2xl"></i>
+                            <div>
+                                <p class="font-semibold text-white">Student Account</p>
+                                <p class="text-sm text-slate-400">Perfect for learning and building</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enhanced animations and interactions
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate elements on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-fade-in');
+            }
+        });
+    }, observerOptions);
+
+    // Observe all cards and project items
+    const elements = document.querySelectorAll('.card, .space-y-6 > div');
+    elements.forEach(el => observer.observe(el));
+
+    // Enhanced hover effects for project items
+    const projectItems = document.querySelectorAll('.space-y-6 > div');
+    projectItems.forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+{% endblock %}

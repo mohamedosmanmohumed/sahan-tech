@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vendor Dashboard - SahanTech Solutions{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white">Vendor Dashboard</h1>
+            <p class="text-slate-400 mt-2">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-project-diagram text-2xl text-blue-400"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-white">{{ total_projects }}</div>
+                        <div class="text-sm text-slate-400">Total Projects</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-check-circle text-2xl text-green-400"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-white">{{ active_projects }}</div>
+                        <div class="text-sm text-slate-400">Active Projects</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-shopping-cart text-2xl text-purple-400"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-white">{{ total_sales }}</div>
+                        <div class="text-sm text-slate-400">Total Sales</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-dollar-sign text-2xl text-yellow-400"></i>
+                    </div>
+                    <div class="ml-4">
+                        <div class="text-2xl font-bold text-white">${{ total_revenue|floatformat:0 }}</div>
+                        <div class="text-sm text-slate-400">Total Revenue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <a href="{% url 'create_project' %}" class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white rounded-xl p-6 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-plus text-2xl mr-4"></i>
+                    <div>
+                        <h3 class="font-semibold text-lg">Create Project</h3>
+                        <p class="text-blue-100 text-sm">Add a new project to marketplace</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{% url 'vendor_projects' %}" class="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white rounded-xl p-6 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-list text-2xl mr-4"></i>
+                    <div>
+                        <h3 class="font-semibold text-lg">Manage Projects</h3>
+                        <p class="text-green-100 text-sm">View and edit your projects</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{% url 'vendor_purchase_requests' %}" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white rounded-xl p-6 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-shopping-cart text-2xl mr-4"></i>
+                    <div>
+                        <h3 class="font-semibold text-lg">Purchase Requests</h3>
+                        <p class="text-orange-100 text-sm">Verify customer payments</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{% url 'profile' %}" class="bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-700 hover:to-purple-600 text-white rounded-xl p-6 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-user text-2xl mr-4"></i>
+                    <div>
+                        <h3 class="font-semibold text-lg">Edit Profile</h3>
+                        <p class="text-purple-100 text-sm">Update your vendor information</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Recent Projects -->
+        <div class="bg-slate-800 rounded-xl border border-slate-700 p-6">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold text-white">Recent Projects</h2>
+                <a href="{% url 'vendor_purchase_requests' %}" class="btn-primary bg-orange-600 hover:bg-orange-700">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    Purchase Requests
+                </a>
+                <a href="{% url 'vendor_sold_projects' %}" class="btn-primary bg-green-600 hover:bg-green-700">
+                    <i class="fas fa-shopping-bag mr-2"></i>
+                    Sold Projects
+                </a>
+            </div>
+
+            {% if vendor_projects %}
+                <div class="space-y-4">
+                    {% for project in vendor_projects %}
+                        <div class="bg-slate-700/50 rounded-lg p-4 border border-slate-600">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-4">
+                                    {% if project.thumbnail %}
+                                        <img src="{{ project.thumbnail.url }}" alt="{{ project.title }}" 
+                                             class="w-12 h-12 rounded-lg object-cover">
+                                    {% else %}
+                                        <div class="w-12 h-12 bg-slate-600 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-code text-slate-400"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <h3 class="font-medium text-white">{{ project.title }}</h3>
+                                        <p class="text-sm text-slate-400">{{ project.category.name }} • ${{ project.price }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                                        {% if project.status == 'active' %}bg-green-900/50 text-green-300{% else %}bg-yellow-900/50 text-yellow-300{% endif %}">
+                                        {{ project.get_status_display }}
+                                    </span>
+                                    <div class="flex items-center space-x-2">
+                                        <a href="{% url 'edit_project' project.id %}" 
+                                           class="text-blue-400 hover:text-blue-300 transition-colors">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{{ project.get_absolute_url }}" 
+                                           class="text-slate-400 hover:text-white transition-colors">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-project-diagram text-4xl text-slate-600 mb-4"></i>
+                    <h3 class="text-lg font-medium text-white mb-2">No projects yet</h3>
+                    <p class="text-slate-400 mb-6">Get started by creating your first project.</p>
+                    <a href="{% url 'create_project' %}" 
+                       class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                        <i class="fas fa-plus mr-2"></i>
+                        Create Your First Project
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

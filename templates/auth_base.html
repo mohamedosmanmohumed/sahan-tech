@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="h-full dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SahanTech Solutions{% endblock %}</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS - Only modern.css for dark mode -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/modern.css' %}">
+    
+    <!-- Custom Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-gradient-to-br from-slate-900 to-blue-900 text-slate-100">
+    <!-- Dark Mode Indicator -->
+    <div class="fixed top-4 right-4 z-50">
+        <div class="p-3 rounded-xl bg-slate-800/80 backdrop-blur-sm border border-slate-700/50 shadow-lg">
+            <i class="fas fa-moon text-slate-400 text-lg"></i>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="fixed top-4 right-4 z-50 space-y-2">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} animate-slide-in">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    {{ message }}
+                    <button type="button" class="ml-auto" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    <!-- Dark Mode Enforced -->
+    <script>
+        // Enforce dark mode only
+        const html = document.documentElement;
+        html.setAttribute('data-theme', 'dark');
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+    </script>
+    
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>
